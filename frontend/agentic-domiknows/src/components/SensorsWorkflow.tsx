@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { API_ENDPOINTS } from '@/config/api';
+import { apiFetch } from '@/utils/apiClient';
 
 interface ProcessUpdate {
   step: string;
@@ -152,12 +153,11 @@ export default function SensorsWorkflow({ buildState, sessionId, onSensorApprove
         sensor_human_changed: true
       };
 
-      const response = await fetch(API_ENDPOINTS.continueGraph, {
+      const response = await apiFetch(API_ENDPOINTS.continueGraph, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include',
         body: JSON.stringify(updatedState),
       });
 

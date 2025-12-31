@@ -7,6 +7,7 @@ import GraphVisualization from '@/components/GraphVisualization';
 import HumanReviewInterface from '@/components/HumanReviewInterface';
 import SensorsWorkflow from '@/components/SensorsWorkflow';
 import FinalFeedbackPage from '@/components/FinalFeedbackPage';
+import { apiFetch } from '@/utils/apiClient';
 import { useOptimisticProgress } from '@/hooks/useOptimisticProgress';
 import { parseDomiKnowsCode, createFallbackGraph, type GraphResult } from '@/utils/graphParser';
 import { API_ENDPOINTS } from '@/config/api';
@@ -51,7 +52,11 @@ interface TaskStatus {
   result?: GraphResult;
 }
 
-export default function MainApp() {
+interface MainAppProps {
+  onLogout?: () => void;
+}
+
+export default function MainApp({ onLogout }: MainAppProps) {
   const [buildState, setBuildState] = useState<BuildState | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isWaitingForApprovalUpdate, setIsWaitingForApprovalUpdate] = useState(false);
@@ -76,9 +81,7 @@ export default function MainApp() {
   useEffect(() => {
     const getSession = async () => {
       try {
-        const response = await fetch(API_ENDPOINTS.whoami, {
-          credentials: 'include'
-        });
+        const response = await apiFetch(API_ENDPOINTS.whoami);
         const data = await response.json();
         setSessionId(data.session_id);
       } catch (error) {
@@ -126,9 +129,8 @@ export default function MainApp() {
 
     try {
       // Step 1: Initialize the graph with task description
-      const initResponse = await fetch(API_ENDPOINTS.initializeGraph(prompt), {
+      const initResponse = await apiFetch(API_ENDPOINTS.initializeGraph(prompt), {
         method: 'GET',
-        credentials: 'include'
       });
 
       if (!initResponse.ok) {
@@ -191,12 +193,11 @@ export default function MainApp() {
           console.log('� === SENDING BUILDSTATE TO BACKEND ===');
           console.log('📤 BuildState being sent:', currentState);
           
-          const stepResponse = await fetch(API_ENDPOINTS.continueGraph, {
+          const stepResponse = await apiFetch(API_ENDPOINTS.continueGraph, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
             },
-            credentials: 'include',
             body: JSON.stringify(currentState),
           });
 
@@ -281,12 +282,11 @@ export default function MainApp() {
         setActiveTab('sensors');
       }
 
-      const response = await fetch(API_ENDPOINTS.continueGraph, {
+      const response = await apiFetch(API_ENDPOINTS.continueGraph, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include',
         body: JSON.stringify(updatedState),
       });
 
@@ -337,12 +337,11 @@ export default function MainApp() {
         // First, trigger one more continue to move past the sensor_agent_node interrupt
         try {
           console.log('🚀 Triggering sensor generation...');
-          const sensorTriggerResponse = await fetch(API_ENDPOINTS.continueGraph, {
+          const sensorTriggerResponse = await apiFetch(API_ENDPOINTS.continueGraph, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
             },
-            credentials: 'include',
             body: JSON.stringify(newState),
           });
 
@@ -377,12 +376,11 @@ export default function MainApp() {
           try {
             console.log(`📤 Sending poll request...`);
             
-            const pollResponse = await fetch(API_ENDPOINTS.continueGraph, {
+            const pollResponse = await apiFetch(API_ENDPOINTS.continueGraph, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
               },
-              credentials: 'include',
               body: JSON.stringify(newState),
             });
 
@@ -435,12 +433,11 @@ export default function MainApp() {
             console.log('🔄 === SENDING BUILDSTATE TO BACKEND (Post-rejection iteration) ===');
             console.log('📤 BuildState being sent:', currentState);
             
-            const stepResponse = await fetch(API_ENDPOINTS.continueGraph, {
+            const stepResponse = await apiFetch(API_ENDPOINTS.continueGraph, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
               },
-              credentials: 'include',
               body: JSON.stringify(currentState),
             });
 
@@ -483,6 +480,24 @@ export default function MainApp() {
     // Lift the gate immediately in this session
     setSensorApprovedSession(true);
     setActiveTab('final');
+  };
+
+  const handleLogout = async () => {
+    try {
+      await apiFetch(API_ENDPOINTS.logout, {
+        method: 'POST',
+      });
+    } catch (error) {
+      console.error('Error logging out:', error);
+    } finally {
+      // Clear token and notify parent
+      localStorage.removeItem('authToken');
+      if (onLogout) {
+        onLogout();
+      } else {
+        window.location.reload();
+      }
+    }
   };
 
   const showHumanReview = buildState && !buildState.graph_human_approved && !isProcessing && !isWaitingForApprovalUpdate &&
@@ -626,9 +641,8 @@ export default function MainApp() {
                 onClick={async () => {
                   try {
                     // Call backend to reset session data but keep user authenticated
-                    await fetch(API_ENDPOINTS.resetSession, {
+                    await apiFetch(API_ENDPOINTS.resetSession, {
                       method: 'POST',
-                      credentials: 'include',
                     });
                     
                     // Reset local state
@@ -637,9 +651,7 @@ export default function MainApp() {
                     setActiveTab('graph');
                     
                     // Fetch new session ID
-                    const response = await fetch(API_ENDPOINTS.whoami, {
-                      credentials: 'include'
-                    });
+                    const response = await apiFetch(API_ENDPOINTS.whoami);
                     const data = await response.json();
                     setSessionId(data.session_id);
                   } catch (error) {
@@ -653,6 +665,13 @@ export default function MainApp() {
                 className="bg-gray-500 text-white hover:bg-gray-600 text-base font-medium transition-colors px-3 py-1 rounded"
               >
                 ← New Task
+              </button>
+              <button 
+                onClick={handleLogout}
+                className="bg-orange-300 text-white hover:bg-orange-400 text-base font-medium transition-colors px-3 py-1 rounded flex items-center"
+              >
+                <span className="mr-1">🚪</span>
+                Logout
               </button>
             </div>
           </div>

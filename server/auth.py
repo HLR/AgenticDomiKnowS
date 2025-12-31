@@ -145,6 +145,12 @@ async def get_current_token(token: Optional[str] = Depends(oauth2_scheme)) -> Op
 
 async def get_current_user(request: Request, token: Optional[str] = Depends(get_current_token)) -> CurrentUser:
     if not token:
+        from server.session import SESSIONS, SESSION_COOKIE
+        sid = request.cookies.get(SESSION_COOKIE)
+        if sid and sid in SESSIONS:
+            sess = SESSIONS[sid]
+            if sess.get("user_id") and sess.get("expires_at", datetime.min) > datetime.utcnow():
+                return CurrentUser(username=sess["user_id"], session_id=sid)
         raise _credentials_exception
     
     try:

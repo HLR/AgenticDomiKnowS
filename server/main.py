@@ -42,7 +42,7 @@ initial_state, graph = pre_process_graph(
         #reasoning_effort="minimal",
         task_id="Deploy",
         task_description="Create a Graph",
-        graph_examples=load_all_examples_info("static/"),
+        graph_examples=load_all_examples_info(os.path.join(os.path.dirname(__file__), "static/")),
         graph_rag_k=5,
         max_graphs_check=3
     )
@@ -97,6 +97,7 @@ async def whoami(
 ):
     sess = ctx["session"]
     sess.setdefault("data", {})
+    sess["user_id"] = user.username
     return {
         "session_id": ctx["sid"],
         "user": user.model_dump(),
@@ -127,9 +128,9 @@ async def reset_session(
     token: Optional[str] = Depends(get_current_token),
     user: CurrentUser = Depends(get_current_user),
 ):
-    sid = ctx["sid"]
-    SESSIONS.pop(sid, None)
-    response.delete_cookie(SESSION_COOKIE)
+    sess = ctx["session"]
+    sess["data"] = {}
+    # We keep user_id to stay authenticated in the session
     return {"ok": True, "user": user.username}
 
 
