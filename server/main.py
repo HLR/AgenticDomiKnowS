@@ -144,17 +144,18 @@ async def init_graph(
     sess.setdefault("data", {})
     sess.setdefault("user_id", user.username)
     session_id = ctx["sid"]
+    task_id = f"{session_id}_{int(datetime.now().timestamp())}"
 
     new_state = copy.deepcopy(initial_state)
     new_state["Task_definition"] = task_description
-    new_state["Task_ID"] = str(session_id)
-    config = {"configurable": {"thread_id": "ID: " + str(session_id)}}
+    new_state["Task_ID"] = task_id
+    config = {"configurable": {"thread_id": "ID: " + task_id}}
     sess["data"]["config"] = config
     await graph.ainvoke(new_state, config=config)
     build_state = typed_dict_to_model(graph.get_state(config=config).values, BuildStateModel)
     await log_graph_state(
         event="init",
-        session_id=str(session_id),
+        session_id=task_id,
         username=user.username,
         state_payload=build_state.model_dump(),
         meta={"task_description": task_description},
@@ -207,7 +208,7 @@ async def step_graph(
     build_state = typed_dict_to_model(graph.get_state(config=config).values, BuildStateModel)
     await log_graph_state(
         event="step",
-        session_id=str(ctx["sid"]),
+        session_id=state.get("Task_ID"),
         username=user.username,
         state_payload=build_state.model_dump(),
         meta={"changes": new_changes},
