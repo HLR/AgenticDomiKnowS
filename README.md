@@ -49,6 +49,7 @@ cd frontend/agentic-domiknows
 2. Install dependencies:
 ```bash
 npm install
+npm audit fix
 ```
 
 3. Run development server:
