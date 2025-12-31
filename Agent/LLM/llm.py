@@ -21,21 +21,17 @@ class LLM:
             self.property_llm = ChatOpenAI(model="gpt-5-2025-08-07", reasoning={"effort": self.reasoning_effort[2]},api_key=self.api_key)
 
     def __call__(self, msgs):
-        msg = self.swe_llm.invoke(msgs).content
-        if isinstance(msg, list): return msg[0]["text"]
-        return msg
+        msg = self.swe_llm.invoke(msgs)
+        return msg.text
 
     def review(self, msgs):
-        msg = self.reviewer_llm.invoke(msgs).content
-        if isinstance(msg, list): return msg[0]["text"]
-        return msg
+        msg = self.reviewer_llm.invoke(msgs)
+        return msg.text
 
     def make_sensor(self, msgs):
-        msg = self.sensor_llm.invoke(msgs).content
-        if isinstance(msg, list): return msg[0]["text"]
-        return msg
+        msg = self.sensor_llm.invoke(msgs)
+        return msg.text
 
     def assign_property(self, msgs):
-        msg = self.property_llm.invoke(msgs).content
-        if isinstance(msg, list): return msg[0]["text"]
-        return msg
+        msg = self.property_llm.invoke(msgs)
+        return msg.text
