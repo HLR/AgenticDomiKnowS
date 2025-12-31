@@ -72,6 +72,8 @@ async def log_graph_state(
 
 @app.post("/auth/register", response_model=UserPublic, status_code=201)
 async def register(user: UserCreate, request: Request):
+    if request.client is None or request.client.host not in ("127.0.0.1", "::1"):
+        raise HTTPException(status_code=403, detail="Registration allowed only from localhost")
     return await register_user(request, user)
 
 

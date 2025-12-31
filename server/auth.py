@@ -14,8 +14,6 @@ from pydantic import BaseModel, Field
 SECRET_KEY = os.getenv("JWT_SECRET_KEY", "change-me")
 ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", str(60 * 24 * 365)))
-DEFAULT_USER_USERNAME = os.getenv("DEFAULT_USER_USERNAME", "darius")
-DEFAULT_USER_PASSWORD = os.getenv("DEFAULT_USER_PASSWORD", "")
 
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login", auto_error=False)
@@ -100,21 +98,6 @@ async def _store_token_doc(
     await asyncio.to_thread(collection.insert_one, token_doc)
 
 
-async def _ensure_default_user(request: Request) -> dict:
-    existing = await _get_user_doc(request, DEFAULT_USER_USERNAME)
-    if existing:
-        return existing
-    collection = _get_collection(request, "mongo_user_collection")
-    user_doc = {
-        "username": DEFAULT_USER_USERNAME,
-        "hashed_password": _hash_password(DEFAULT_USER_PASSWORD),
-        "created_at": datetime.utcnow(),
-        "is_default": True,
-    }
-    await asyncio.to_thread(collection.insert_one, user_doc)
-    return user_doc
-
-
 async def register_user(request: Request, payload: UserCreate) -> UserPublic:
     existing = await _get_user_doc(request, payload.username)
     if existing:
@@ -162,8 +145,7 @@ async def get_current_token(token: Optional[str] = Depends(oauth2_scheme)) -> Op
 
 async def get_current_user(request: Request, token: Optional[str] = Depends(get_current_token)) -> CurrentUser:
     if not token:
-        user_doc = await _ensure_default_user(request)
-        return CurrentUser(username=user_doc["username"])
+        raise _credentials_exception
     
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
@@ -171,13 +153,11 @@ async def get_current_user(request: Request, token: Optional[str] = Depends(get_
         if username is None:
             raise ValueError("Missing subject")
     except (JWTError, ValueError):
-        user_doc = await _ensure_default_user(request)
-        return CurrentUser(username=user_doc["username"])
+        raise _credentials_exception
     collection = _get_collection(request, "mongo_jwt_collection")
     token_doc = await asyncio.to_thread(collection.find_one, {"token": token})
     if not token_doc or token_doc.get("revoked"):
-        user_doc = await _ensure_default_user(request)
-        return CurrentUser(username=user_doc["username"])
+        raise _credentials_exception
     expires_at = token_doc.get("expires_at")
     if isinstance(expires_at, datetime) and expires_at < datetime.utcnow():
         await asyncio.to_thread(
@@ -185,12 +165,10 @@ async def get_current_user(request: Request, token: Optional[str] = Depends(get_
             {"_id": token_doc["_id"]},
             {"$set": {"revoked": True, "revoked_at": datetime.utcnow()}},
         )
-        user_doc = await _ensure_default_user(request)
-        return CurrentUser(username=user_doc["username"])
+        raise _credentials_exception
     user_doc = await _get_user_doc(request, username)
     if not user_doc:
-        user_doc = await _ensure_default_user(request)
-        return CurrentUser(username=user_doc["username"])
+        raise _credentials_exception
     session_id = token_doc.get("session_id")
     return CurrentUser(username=username, session_id=session_id)
 
