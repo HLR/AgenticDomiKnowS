@@ -286,31 +286,27 @@ async def download_notebook(
     print("📓 NOTEBOOK DOWNLOAD REQUEST")
     print(f"📊 Session ID: {session_id}")
     
-    # Construct the file path
-    notebook_filename = f"{session_id}.ipynb"
-    notebook_path = os.path.join("notebooks", notebook_filename)
-    
-    print(f"📂 Looking for notebook at: {notebook_path}")
-    print(f"📂 Absolute path: {os.path.abspath(notebook_path)}")
-    print(f"📂 File exists: {os.path.exists(notebook_path)}")
-    
-    # List all files in notebooks directory for debugging
-    if os.path.exists("notebooks"):
-        all_notebooks = os.listdir("notebooks")
-        print(f"📂 All files in notebooks/: {all_notebooks}")
-    else:
-        print("⚠️ notebooks directory does not exist!")
-    
-    print("=" * 80)
-    
-    # Check if file exists
-    if not os.path.exists(notebook_path):
-        raise HTTPException(
-            status_code=404, 
-            detail=f"Notebook not found for session {session_id}. Looking for: {notebook_path}"
+    # Find notebook matching session_id prefix (Task_ID = session_id + timestamp)
+    notebook_path = None
+    notebook_dir = "notebooks"
+    if os.path.exists(notebook_dir):
+        matches = sorted(
+            [f for f in os.listdir(notebook_dir) if f.startswith(session_id) and f.endswith(".ipynb")],
+            reverse=True,  # most recent first
         )
-    
-    # Return the notebook file
+        if matches:
+            notebook_path = os.path.join(notebook_dir, matches[0])
+
+    print(f"📂 Resolved notebook path: {notebook_path}")
+    print("=" * 80)
+
+    if notebook_path is None or not os.path.exists(notebook_path):
+        raise HTTPException(
+            status_code=404,
+            detail=f"Notebook not found for session {session_id}",
+        )
+
+    notebook_filename = f"{session_id}.ipynb"
     return FileResponse(
         notebook_path,
         media_type="application/x-ipynb+json",
