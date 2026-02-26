@@ -91,5 +91,8 @@ docker pull mongodb/mongodb-community-server:latest
 docker run --name mongodb -p 27017:27017 -d mongodb/mongodb-community-server:latest
 ```
 
-## TODO: Add mongod authentication later
+## How to add a new user?
 
+curl -X POST http://localhost:8001/auth/register \
+  -H "Content-Type: application/json" \
+  -d $'{"username": "name", "password": "password"}'
