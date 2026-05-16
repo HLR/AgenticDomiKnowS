@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------------------
+# Backend (FastAPI server, auth, persistence)
+# ---------------------------------------------------------------------------
+fastapi
+uvicorn[standard]
+pymongo
+passlib
+python-jose[cryptography]
+pycryptodome
+
+# ---------------------------------------------------------------------------
+# Agent pipeline (LangGraph + LLM providers)
+# ---------------------------------------------------------------------------
+python-dotenv==1.1.1
+langgraph==0.6.7
+langgraph-checkpoint==2.1.1
+langgraph-prebuilt==0.6.4
+langgraph-sdk==0.2.9
+langchain-openai==1.1.0
+langchain-chroma==0.2.6
+langchain_deepseek
+openai==2.8.1
+chromadb==1.1.0
+tiktoken==0.11.0
+pandas==2.3.2
+nbformat
+
+# ---------------------------------------------------------------------------
+# DomiKnows runtime (ILP solver, knowledge ontology, ML stack)
+# ---------------------------------------------------------------------------
+acls==1.0.2
+Owlready2
+gurobipy
+transformers>=4.36,<5
+tokenizers>=0.14,<0.16
+torch==2.8.0
+ordered-set
+setuptools
+graphviz
+dnspython
+scikit-learn
+spacy
+colorama
+timm
+einops

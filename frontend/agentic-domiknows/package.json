@@ -8,7 +8,7 @@
     "start": "next start -p 49790"
   },
   "dependencies": {
-    "next": "15.5.9",
+    "next": "15.5.18",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "reactflow": "^11.11.4"
@@ -19,8 +19,11 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.0.1",
-    "postcss": "^8",
+    "postcss": "^8.5.10",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "postcss": "$postcss"
   }
 }
