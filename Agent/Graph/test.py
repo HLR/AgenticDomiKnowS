@@ -31,7 +31,7 @@ def _run_single(task_id: str, task_name: str, task_text: str, graph_examples: Li
                 task_description=task_text,
                 graph_examples=list(graph_examples or []),
                 graph_rag_k=5,
-                max_graphs_check=5,
+                max_graphs_check=3,
             )
 
             # Drive the graph loop similarly to Agent.main.main
@@ -101,9 +101,9 @@ def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Agent.main over CSV tasks in parallel")
     parser.add_argument("--csv-path", type=str, default="../datasets/lang_to_code_test.csv")
     parser.add_argument("--output-path", type=str, default="../datasets/")
-    parser.add_argument("--workers", type=int, default=12)
-    parser.add_argument("--reasoning-effort", default="low", choices=["minimal", "low", "medium", "high"],help="Set the LLM reasoning effort level")
-    parser.add_argument("--samples", type=int, default=1, help="Number of repeated runs to execute and save (files will be suffixed 0..N-1 if N>1)")
+    parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--reasoning-effort", default="kimi-k2-thinking", choices=["minimal", "low", "medium", "high", "kimi-k2-thinking", "deepseek-reasoner"],help="Set the LLM reasoning effort level")
+    parser.add_argument("--samples", type=int, default=2, help="Number of repeated runs to execute and save (files will be suffixed 0..N-1 if N>1)")
 
     args = parser.parse_args(argv)
 

@@ -82,9 +82,9 @@ def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Agent Property over CSV tasks in parallel")
     parser.add_argument("--csv-path", type=str, default="../datasets/lang_to_code_test.csv")
     parser.add_argument("--output-path", type=str, default="../datasets/")
-    parser.add_argument("--workers", type=int, default=12)
-    parser.add_argument("--reasoning-effort", default=["low","medium","medium"], choices=["minimal", "low", "medium", "high"], help="Set the LLM reasoning effort level")
-    parser.add_argument("--samples", type=int, default=5, help="Number of repeated runs to execute and save (files will be suffixed 0..N-1 if N>1)")
+    parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--reasoning-effort", default="kimi-k2-thinking", choices=["minimal", "low", "medium", "high", "kimi-k2-thinking", "deepseek-reasoner"], help="Set the LLM reasoning effort level")
+    parser.add_argument("--samples", type=int, default=3, help="Number of repeated runs to execute and save (files will be suffixed 0..N-1 if N>1)")
 
     args = parser.parse_args(argv)
 
