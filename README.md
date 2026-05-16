@@ -49,6 +49,7 @@ cd frontend/agentic-domiknows
 2. Install dependencies:
 ```bash
 npm install
+npm audit fix
 ```
 
 3. Run development server:
@@ -90,8 +91,11 @@ docker pull mongodb/mongodb-community-server:latest
 docker run --name mongodb -p 27017:27017 -d mongodb/mongodb-community-server:latest
 ```
 
-## TODO: Add mongod authentication later
+## How to add a new user?
 
+curl -X POST http://localhost:8001/auth/register \
+  -H "Content-Type: application/json" \
+  -d $'{"username": "name", "password": "password"}'
 
 ## 3 Architecture of the AgenticDomiKnowS System
 
@@ -163,4 +167,3 @@ Figure (conceptual) illustrates the typical flow in AgenticDomiKnowS:
    - After sensors are settled, a final property/finalization stage composes the consolidated code and notebook. Researchers can download the notebook (`/download-notebook/{session_id}`) and visualize intermediate/final graphs (`/graph-image/{task_id}/{attempt}`).
 
 This architecture and flow provide an auditable, reproducible, and human‑centered evaluation environment for agentic knowledge‑graph construction with continuous human oversight.
-

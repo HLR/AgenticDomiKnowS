@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { API_ENDPOINTS } from '@/config/api';
+import { apiFetch } from '@/utils/apiClient';
 
 interface GraphResult {
   nodes: Array<{
@@ -46,9 +47,7 @@ export default function GraphVisualization({ result, taskId, graphAttempt, codeH
 
       try {
         const imageUrl = API_ENDPOINTS.graphImage(taskId, graphAttempt);
-        const response = await fetch(imageUrl, {
-          credentials: 'include',
-        });
+        const response = await apiFetch(imageUrl);
 
         if (response.ok) {
           // Image exists, set it as the current and last successful image

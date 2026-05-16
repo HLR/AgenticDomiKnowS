@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { API_ENDPOINTS } from '@/config/api';
+import { apiFetch } from '@/utils/apiClient';
 
 interface BuildState {
   Task_ID: string;
@@ -124,12 +125,11 @@ export default function FinalFeedbackPage({ buildState, sessionId }: FinalFeedba
         property_human_text: trimmed
       };
 
-      const response = await fetch('/api/continue-graph', {
+      const response = await apiFetch('/api/continue-graph', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include',
         body: JSON.stringify(updatedState),
       });
 
@@ -154,9 +154,8 @@ export default function FinalFeedbackPage({ buildState, sessionId }: FinalFeedba
   const handleDownloadCode = async () => {
     try {
       // Download the notebook file from the backend
-      const response = await fetch(API_ENDPOINTS.downloadNotebook(sessionId), {
+      const response = await apiFetch(API_ENDPOINTS.downloadNotebook(sessionId), {
         method: 'GET',
-        credentials: 'include',
       });
 
       if (!response.ok) {

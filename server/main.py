@@ -42,7 +42,7 @@ initial_state, graph = pre_process_graph(
         #reasoning_effort="minimal",
         task_id="Deploy",
         task_description="Create a Graph",
-        graph_examples=load_all_examples_info("static/"),
+        graph_examples=load_all_examples_info(os.path.join(os.path.dirname(__file__), "static/")),
         graph_rag_k=5,
         max_graphs_check=3
     )
@@ -72,6 +72,8 @@ async def log_graph_state(
 
 @app.post("/auth/register", response_model=UserPublic, status_code=201)
 async def register(user: UserCreate, request: Request):
+    if request.client is None or request.client.host not in ("127.0.0.1", "::1"):
+        raise HTTPException(status_code=403, detail="Registration allowed only from localhost")
     return await register_user(request, user)
 
 
@@ -95,6 +97,7 @@ async def whoami(
 ):
     sess = ctx["session"]
     sess.setdefault("data", {})
+    sess["user_id"] = user.username
     return {
         "session_id": ctx["sid"],
         "user": user.model_dump(),
@@ -125,9 +128,9 @@ async def reset_session(
     token: Optional[str] = Depends(get_current_token),
     user: CurrentUser = Depends(get_current_user),
 ):
-    sid = ctx["sid"]
-    SESSIONS.pop(sid, None)
-    response.delete_cookie(SESSION_COOKIE)
+    sess = ctx["session"]
+    sess["data"] = {}
+    # We keep user_id to stay authenticated in the session
     return {"ok": True, "user": user.username}
 
 
@@ -141,17 +144,18 @@ async def init_graph(
     sess.setdefault("data", {})
     sess.setdefault("user_id", user.username)
     session_id = ctx["sid"]
+    task_id = f"{session_id}_{int(datetime.now().timestamp())}"
 
     new_state = copy.deepcopy(initial_state)
     new_state["Task_definition"] = task_description
-    new_state["Task_ID"] = str(session_id)
-    config = {"configurable": {"thread_id": "ID: " + str(session_id)}}
+    new_state["Task_ID"] = task_id
+    config = {"configurable": {"thread_id": "ID: " + task_id}}
     sess["data"]["config"] = config
     await graph.ainvoke(new_state, config=config)
     build_state = typed_dict_to_model(graph.get_state(config=config).values, BuildStateModel)
     await log_graph_state(
         event="init",
-        session_id=str(session_id),
+        session_id=task_id,
         username=user.username,
         state_payload=build_state.model_dump(),
         meta={"task_description": task_description},
@@ -204,7 +208,7 @@ async def step_graph(
     build_state = typed_dict_to_model(graph.get_state(config=config).values, BuildStateModel)
     await log_graph_state(
         event="step",
-        session_id=str(ctx["sid"]),
+        session_id=state.get("Task_ID"),
         username=user.username,
         state_payload=build_state.model_dump(),
         meta={"changes": new_changes},
@@ -282,31 +286,27 @@ async def download_notebook(
     print("📓 NOTEBOOK DOWNLOAD REQUEST")
     print(f"📊 Session ID: {session_id}")
     
-    # Construct the file path
-    notebook_filename = f"{session_id}.ipynb"
-    notebook_path = os.path.join("notebooks", notebook_filename)
-    
-    print(f"📂 Looking for notebook at: {notebook_path}")
-    print(f"📂 Absolute path: {os.path.abspath(notebook_path)}")
-    print(f"📂 File exists: {os.path.exists(notebook_path)}")
-    
-    # List all files in notebooks directory for debugging
-    if os.path.exists("notebooks"):
-        all_notebooks = os.listdir("notebooks")
-        print(f"📂 All files in notebooks/: {all_notebooks}")
-    else:
-        print("⚠️ notebooks directory does not exist!")
-    
-    print("=" * 80)
-    
-    # Check if file exists
-    if not os.path.exists(notebook_path):
-        raise HTTPException(
-            status_code=404, 
-            detail=f"Notebook not found for session {session_id}. Looking for: {notebook_path}"
+    # Find notebook matching session_id prefix (Task_ID = session_id + timestamp)
+    notebook_path = None
+    notebook_dir = "notebooks"
+    if os.path.exists(notebook_dir):
+        matches = sorted(
+            [f for f in os.listdir(notebook_dir) if f.startswith(session_id) and f.endswith(".ipynb")],
+            reverse=True,  # most recent first
         )
-    
-    # Return the notebook file
+        if matches:
+            notebook_path = os.path.join(notebook_dir, matches[0])
+
+    print(f"📂 Resolved notebook path: {notebook_path}")
+    print("=" * 80)
+
+    if notebook_path is None or not os.path.exists(notebook_path):
+        raise HTTPException(
+            status_code=404,
+            detail=f"Notebook not found for session {session_id}",
+        )
+
+    notebook_filename = f"{session_id}.ipynb"
     return FileResponse(
         notebook_path,
         media_type="application/x-ipynb+json",
