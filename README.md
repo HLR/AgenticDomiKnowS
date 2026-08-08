@@ -1,6 +1,14 @@
-# Agentic DomiKnows
+# AgenticDomiKnowS (ADS)
 
-AI-powered knowledge graph generation system with human-in-the-loop validation. Build DomiKnows graphs using LLM agents with automated review, execution validation, and sensor workflow management.
+[![arXiv](https://img.shields.io/badge/arXiv-2601.00743-b31b1b.svg)](https://arxiv.org/abs/2601.00743)
+[![Demo](https://img.shields.io/badge/demo-hlr--demo.egr.msu.edu-blue.svg)](https://hlr-demo.egr.msu.edu/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+Code for the paper [An Agentic Framework for Neuro-Symbolic Programming](https://arxiv.org/abs/2601.00743), published in the Proceedings of the 20th Conference on Neurosymbolic Learning and Reasoning (NeSy 2026, PMLR).
+
+AgenticDomiKnowS (ADS) translates free-form natural language task descriptions into complete, executable [DomiKnowS](https://github.com/HLR/DomiKnowS) programs. Neuro-symbolic frameworks such as DomiKnowS integrate symbolic constraints into deep learning models, which can make them more robust, interpretable, and data-efficient, but authoring these programs requires expertise in the library's declarative syntax. ADS removes this barrier with an agentic workflow that generates, executes, and refines each component of the program separately: retrieval-augmented examples ground the generation of the conceptual graph and its logical constraints, while reviewer and execution agents iteratively repair semantic and syntactic errors. An interactive interface supports optional human-in-the-loop refinement of intermediate outputs and exports the final program as a plug-and-play Jupyter notebook.
+
+In our user study, ADS enabled both DomiKnowS experts and non-users to construct complete neuro-symbolic programs in 10 to 15 minutes, whereas manually authoring even a single component of such a program takes about an hour. A hosted instance of the interface is available at [hlr-demo.egr.msu.edu](https://hlr-demo.egr.msu.edu/).
 
 ## Prerequisites
 
