@@ -10,26 +10,24 @@ AgenticDomiKnowS (ADS) translates free-form natural language task descriptions i
 
 In our user study, ADS enabled both DomiKnowS experts and non-users to construct complete neuro-symbolic programs in 10 to 15 minutes, whereas manually authoring even a single component of such a program takes about an hour. A hosted instance of the interface is available at [hlr-demo.egr.msu.edu](https://hlr-demo.egr.msu.edu/).
 
-## Prerequisites
+## Repository Structure
 
-- Python 3.13
-- Node.js >= 18 and npm >= 9
-- Docker (for MongoDB)
-- [Graphviz](https://graphviz.org/) installed on the system
-- An OpenAI API key
+- `Agent/`: LLM agents for conceptual graph generation, review, execution validation, and sensor code generation
+- `server/`: FastAPI backend orchestrating the agentic workflow
+- `frontend/agentic-domiknows/`: Next.js human-in-the-loop interface
+- `domiknows/`: DomiKnowS library code and example datasets
+- `Examples/`: DomiKnowS programs used as the retrieval corpus for the RAG component
 
-## MongoDB
+## Running Locally
 
-The backend persists users, JWTs, request logs, and graph-state snapshots in MongoDB. Pull and run the container:
+Requirements: Python 3.13, Node.js >= 18, Docker (for MongoDB), [Graphviz](https://graphviz.org/), and an OpenAI API key.
 
-```bash
-docker pull mongodb/mongodb-community-server:latest
-docker run --name mongodb -p 27017:27017 -d mongodb/mongodb-community-server:latest
-```
+1. Start MongoDB, which stores users, tokens, request logs, and graph-state snapshots:
+   ```bash
+   docker run --name mongodb -p 27017:27017 -d mongodb/mongodb-community-server:latest
+   ```
 
-## Backend Setup
-
-1. Create a `.env` file at the repository root containing your API keys:
+2. Create a `.env` file at the repository root:
    ```
    OPENAI_API_KEY=<your openai key>
    # optional, only needed for offline model experiments
@@ -37,74 +35,26 @@ docker run --name mongodb -p 27017:27017 -d mongodb/mongodb-community-server:lat
    MOONSHOT_API_KEY=<your moonshot key>
    ```
 
-2. Create and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate   # On Windows: venv\Scripts\activate
-   ```
-
-3. Install Python dependencies:
+3. Install Python dependencies and start the backend, served at `http://localhost:8001`:
    ```bash
    pip install -r requirements.txt
+   cd server && python main.py
    ```
 
-4. Run the backend server:
-   ```bash
-   cd server
-   python main.py
-   ```
-   The API will be available at `http://localhost:8001`.
-
-## Frontend Setup
-
-1. Navigate to the frontend directory:
+4. Install frontend dependencies and start the interface, served at `http://localhost:49790`:
    ```bash
    cd frontend/agentic-domiknows
+   npm install && npm run dev
    ```
 
-2. Install dependencies:
+5. Register a user (registration is restricted to localhost):
    ```bash
-   npm install
+   curl -X POST http://localhost:8001/auth/register \
+     -H "Content-Type: application/json" \
+     -d '{"username": "name", "password": "password"}'
    ```
 
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
-
-   Or build and run in production mode:
-   ```bash
-   npm run build
-   npm run start
-   ```
-
-   The frontend will be available at `http://localhost:49790`.
-
-## Adding a New User
-
-User registration is restricted to localhost. From the server host, run:
-
-```bash
-curl -X POST http://localhost:8001/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"username": "name", "password": "password"}'
-```
-
-## Project Structure
-
-- `Agent/` — LLM agents for graph generation, review, and sensors
-- `server/` — FastAPI backend
-- `frontend/agentic-domiknows/` — Next.js frontend
-- `domiknows/` — DomiKnows library code and example datasets
-- `Examples/` — Sample DomiKnows implementations used as RAG seeds
-
-## Usage
-
-1. Start MongoDB, the backend, and the frontend.
-2. Open `http://localhost:49790` in your browser.
-3. Enter a task description to generate a knowledge graph.
-4. Review the AI-generated code and provide feedback.
-5. Approve to proceed to the sensor workflow configuration.
+Open `http://localhost:49790`, enter a task description, review and optionally refine the generated conceptual graph, then proceed through the sensor workflow to download the final program as a Jupyter notebook.
 
 ## Architecture
 
