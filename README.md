@@ -57,3 +57,26 @@ Requirements: Python 3.13, Node.js >= 18, Docker (for MongoDB), [Graphviz](https
 Open `http://localhost:49790`, enter a task description, review and optionally refine the generated conceptual graph, then proceed through the sensor workflow to download the final program as a Jupyter notebook.
 
 The details of the workflow design and its evaluation are described in the [paper](https://arxiv.org/abs/2601.00743).
+
+## Citation
+
+If you use ADS in your research, please cite:
+
+```bibtex
+@inproceedings{nafar2026agentic,
+  title     = {An Agentic Framework for Neuro-Symbolic Programming},
+  author    = {Nafar, Aliakbar and Chigurupati, Chetan and Kamali, Danial and Karimian, Hamid and Kordjamshidi, Parisa},
+  booktitle = {Proceedings of the 20th Conference on Neurosymbolic Learning and Reasoning (NeSy)},
+  year      = {2026},
+  volume    = {284},
+  publisher = {PMLR}
+}
+```
+
+## License
+
+This project is released under the [MIT License](LICENSE).
+
+## Acknowledgments
+
+This project is partially supported by the Office of Naval Research (ONR) grant N00014-23-1-2417.
