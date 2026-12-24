@@ -38,7 +38,7 @@ app.add_middleware(
 #app.add_middleware(MongoLoggingMiddleware)
 
 initial_state, graph = pre_process_graph(
-        reasoning_effort=["low","medium","medium"],
+        reasoning_effort=["medium","medium","medium"],
         #reasoning_effort="minimal",
         task_id="Deploy",
         task_description="Create a Graph",

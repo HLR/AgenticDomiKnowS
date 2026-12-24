@@ -22,15 +22,15 @@ class LLM:
                 self.sensor_llm = ChatDeepSeek(model="deepseek-reasoner", api_key=os.environ["DEEPSEEK_API_KEY"])
                 self.property_llm = ChatDeepSeek(model="deepseek-reasoner", api_key=os.environ["DEEPSEEK_API_KEY"])
             else:
-                self.swe_llm = ChatOpenAI(model="gpt-5-2025-08-07", reasoning={"effort": self.reasoning_effort}, api_key=self.api_key)
-                self.reviewer_llm = ChatOpenAI(model="gpt-5-2025-08-07", reasoning={"effort": self.reasoning_effort}, api_key=self.api_key)
-                self.sensor_llm = ChatOpenAI(model="gpt-5-2025-08-07", reasoning={"effort": self.reasoning_effort},api_key=self.api_key)
-                self.property_llm = ChatOpenAI(model="gpt-5-2025-08-07", reasoning={"effort": self.reasoning_effort},api_key=self.api_key)
+                self.swe_llm = ChatOpenAI(model="gpt-6.2-sol", reasoning={"effort": self.reasoning_effort}, api_key=self.api_key)
+                self.reviewer_llm = ChatOpenAI(model="gpt-6.2-sol", reasoning={"effort": self.reasoning_effort}, api_key=self.api_key)
+                self.sensor_llm = ChatOpenAI(model="gpt-6.2-sol", reasoning={"effort": self.reasoning_effort},api_key=self.api_key)
+                self.property_llm = ChatOpenAI(model="gpt-6.2-sol", reasoning={"effort": self.reasoning_effort},api_key=self.api_key)
         else:
-            self.swe_llm = ChatOpenAI(model="gpt-5-2025-08-07", reasoning={"effort": self.reasoning_effort[0]},api_key=self.api_key)
-            self.reviewer_llm = ChatOpenAI(model="gpt-5-2025-08-07", reasoning={"effort": self.reasoning_effort[0]},api_key=self.api_key)
-            self.sensor_llm = ChatOpenAI(model="gpt-5-2025-08-07", reasoning={"effort": self.reasoning_effort[1]},api_key=self.api_key)
-            self.property_llm = ChatOpenAI(model="gpt-5-2025-08-07", reasoning={"effort": self.reasoning_effort[2]},api_key=self.api_key)
+            self.swe_llm = ChatOpenAI(model="gpt-6.2-sol", reasoning={"effort": self.reasoning_effort[0]},api_key=self.api_key)
+            self.reviewer_llm = ChatOpenAI(model="gpt-6.2-sol", reasoning={"effort": self.reasoning_effort[0]},api_key=self.api_key)
+            self.sensor_llm = ChatOpenAI(model="gpt-6.2-sol", reasoning={"effort": self.reasoning_effort[1]},api_key=self.api_key)
+            self.property_llm = ChatOpenAI(model="gpt-6.2-sol", reasoning={"effort": self.reasoning_effort[2]},api_key=self.api_key)
 
     def __call__(self, msgs):
         msg = self.swe_llm.invoke(msgs)
